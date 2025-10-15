@@ -1,6 +1,6 @@
 // frontend/src/Login.js
 import React, { useState } from "react";
-import api from "./services/api"; // ✅ correspond à l'export default de api.js
+import api from "./services/api";
 
 export default function Login({ onLoggedIn }) {
   const [isRegister, setIsRegister] = useState(false);
@@ -14,23 +14,30 @@ export default function Login({ onLoggedIn }) {
     e.preventDefault();
     setError("");
 
+    if (isRegister && (!firstname || !lastname)) {
+      setError("Veuillez renseigner le prénom et le nom");
+      return;
+    }
+
     try {
+      // INSCRIPTION si mode register
       if (isRegister) {
-        // inscription
         await api.register(email, password, firstname, lastname);
       }
 
-      // connexion (dans les 2 cas : inscription puis login, ou login direct)
+      // CONNEXION
       const res = await api.login(email, password);
 
       if (res?.access_token) {
+        // Stockage du token et notification à App.js
         api.setAuthToken(res.access_token);
         onLoggedIn(res.access_token);
       } else {
         setError("Identifiants invalides");
       }
     } catch (err) {
-      setError(err.message || "Erreur d’authentification");
+      // Affiche erreur du backend ou message générique
+      setError(err.response?.data?.detail || err.message || "Erreur d’authentification");
     }
   };
 
@@ -55,12 +62,14 @@ export default function Login({ onLoggedIn }) {
               placeholder="Prénom"
               value={firstname}
               onChange={(e) => setFirstname(e.target.value)}
+              required
             />
             <input
               type="text"
               placeholder="Nom"
               value={lastname}
               onChange={(e) => setLastname(e.target.value)}
+              required
             />
           </>
         )}

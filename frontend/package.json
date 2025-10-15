@@ -7,14 +7,20 @@
     "@emotion/styled": "^11.13.0",
     "@mui/icons-material": "^5.15.20",
     "@mui/material": "^5.15.20",
-    "recharts": "^2.12.7",
+    "axios": "^1.7.7",
+    "leaflet": "^1.9.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-scripts": "5.0.1"
+    "react-leaflet": "^4.2.1",
+    "react-router-dom": "^7.9.1",
+    "react-scripts": "^5.0.1",
+    "recharts": "^2.12.7"
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build"
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
   },
   "browserslist": {
     "production": [

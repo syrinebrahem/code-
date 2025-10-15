@@ -8,13 +8,24 @@ from sqlalchemy.orm import Session
 import models
 import database
 
-SECRET_KEY = "supersecretkey"  # 🔒 à mettre dans .env
+# ============================
+# Config JWT
+# ============================
+SECRET_KEY = "supersecretkey"  # 🔒 à mettre dans .env pour production
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+# ============================
+# Password hashing
+# ============================
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# OAuth2 token
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
 
+# ============================
+# Dépendance DB
+# ============================
 def get_db():
     db = database.SessionLocal()
     try:
@@ -22,19 +33,28 @@ def get_db():
     finally:
         db.close()
 
-def verify_password(plain_pwd, hashed_pwd):
+# ============================
+# Fonctions utilitaires
+# ============================
+def verify_password(plain_pwd: str, hashed_pwd: str) -> bool:
     return pwd_context.verify(plain_pwd, hashed_pwd)
 
-def get_password_hash(password):
+def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
-def create_access_token(data: dict, expires_delta: timedelta | None = None):
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
     expire = datetime.utcnow() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+# ============================
+# Récupérer l’utilisateur courant
+# ============================
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid authentication credentials",
@@ -42,11 +62,12 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        email: str = payload.get("sub")
+        email: str | None = payload.get("sub")
         if email is None:
             raise credentials_exception
     except JWTError:
         raise credentials_exception
+
     user = db.query(models.User).filter(models.User.email == email).first()
     if user is None:
         raise credentials_exception

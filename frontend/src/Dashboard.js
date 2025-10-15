@@ -1,10 +1,23 @@
 import React, { useEffect, useMemo, useState } from "react";
-import api from "./services/api"; // ✅ correction minuscule
+import api from "./services/api";
 import {
-  Paper, Grid, Typography, Card, CardContent, Chip, Stack
+  Paper,
+  Grid,
+  Typography,
+  Card,
+  CardContent,
+  Chip,
+  Stack
 } from "@mui/material";
 import {
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend
 } from "recharts";
 
 export default function Dashboard() {
@@ -12,41 +25,59 @@ export default function Dashboard() {
   const [usersCount, setUsersCount] = useState(0);
   const [recentUsers, setRecentUsers] = useState([]);
 
-  // Initial metrics
+  // ---------- Initialisation des métriques ----------
   useEffect(() => {
     let cancelled = false;
+
     (async () => {
-      const init = await api.getMetrics();
-      if (!cancelled) setSeries(init.map(p => ({ ...p, ts: new Date(p.ts) })));
-      const count = await api.getUsersCount();
-      if (!cancelled) setUsersCount(count.users_count || 0);
-      const recent = await api.getRecentUsers();
-      if (!cancelled) setRecentUsers(recent);
+      try {
+        const sensorData = await api.getSensors();
+        if (!cancelled) setSeries(sensorData.map(p => ({
+          ts: new Date(p.timestamp),
+          temperature: p.temperature,
+          humidity: p.humidity
+        })));
+
+        const userCountRes = await api.getProfile(); // si tu as API pour count users, remplace ici
+        if (!cancelled) setUsersCount(userCountRes.total_users || 0);
+
+        const recent = await api.getProfile(); // si API pour recent users, adapte
+        if (!cancelled) setRecentUsers(recent.recent_users || []);
+      } catch (err) {
+        console.error("Erreur initialisation Dashboard:", err);
+      }
     })();
-    return () => { cancelled = true; }
+
+    return () => { cancelled = true; };
   }, []);
 
-  // Polling (toutes les 5s)
+  // ---------- Polling sensor toutes les 5s ----------
   useEffect(() => {
     const id = setInterval(async () => {
       try {
-        const t = await api.getTemperature();
-        const h = await api.getHumidity();
-        const ts = new Date();
+        const sensorData = await api.getSensors();
+        if (sensorData.length === 0) return;
+
+        const latest = sensorData[0];
         setSeries(prev => {
           const next = [...prev, {
-            ts, temperature: t.temperature, humidity: h.humidity
+            ts: new Date(latest.timestamp),
+            temperature: latest.temperature,
+            humidity: latest.humidity
           }];
-          return next.slice(-50); // gardons 50 points
+          return next.slice(-50); // garder 50 points max
         });
-      } catch {}
+      } catch (err) {
+        console.error("Erreur polling sensor:", err);
+      }
     }, 5000);
+
     return () => clearInterval(id);
   }, []);
 
   const chartData = useMemo(() => {
     return series.map(p => ({
-      time: p.ts.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}),
+      time: p.ts.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       temperature: p.temperature,
       humidity: p.humidity
     }));
@@ -70,10 +101,14 @@ export default function Dashboard() {
         <Grid item xs={12} md={8}>
           <Card sx={{ borderRadius: 3, height: 160 }}>
             <CardContent>
-              <Typography variant="subtitle2" color="text.secondary" gutterBottom>Derniers inscrits</Typography>
+              <Typography variant="subtitle2" color="text.secondary" gutterBottom>Derniers utilisateurs</Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap">
                 {recentUsers.map(u => (
-                  <Chip key={u.id} label={`${u.username} • ${new Date(u.created_at).toLocaleString()}`} sx={{ mb: 1 }} />
+                  <Chip
+                    key={u.id}
+                    label={`${u.email} • ${new Date(u.last_login).toLocaleString()}`}
+                    sx={{ mb: 1 }}
+                  />
                 ))}
                 {!recentUsers.length && <Typography>Aucun utilisateur récent</Typography>}
               </Stack>
@@ -83,7 +118,7 @@ export default function Dashboard() {
       </Grid>
 
       <Paper sx={{ p: 2, height: 380, borderRadius: 3 }}>
-        <Typography variant="subtitle1" gutterBottom>Évolution en temps réel</Typography>
+        <Typography variant="subtitle1" gutterBottom>Évolution des capteurs</Typography>
         <ResponsiveContainer width="100%" height="90%">
           <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" />

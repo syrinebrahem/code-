@@ -1,8 +1,9 @@
 // frontend/src/History.js
 import React, { useEffect, useState } from "react";
 import api from "./services/api";
+import { Box, Typography, List, ListItem, ListItemText } from "@mui/material";
 
-function History() {
+export default function History() {
   const [activities, setActivities] = useState([]);
 
   useEffect(() => {
@@ -10,17 +11,15 @@ function History() {
   }, []);
 
   return (
-    <div>
-      <h2>Historique des Activités</h2>
-      <ul>
-        {activities.map((a) => (
-          <li key={a.id}>
-            [{new Date(a.timestamp).toLocaleString()}] {a.action}
-          </li>
+    <Box>
+      <Typography variant="h4" gutterBottom>Historique</Typography>
+      <List>
+        {activities.map(a => (
+          <ListItem key={a.id}>
+            <ListItemText primary={a.action} secondary={new Date(a.timestamp).toLocaleString()} />
+          </ListItem>
         ))}
-      </ul>
-    </div>
+      </List>
+    </Box>
   );
 }
-
-export default History;

@@ -1,8 +1,9 @@
 // frontend/src/Sensors.js
 import React, { useEffect, useState } from "react";
 import api from "./services/api";
+import { Box, Typography, Table, TableBody, TableCell, TableHead, TableRow, Chip } from "@mui/material";
 
-function Sensors() {
+export default function Sensors() {
   const [sensors, setSensors] = useState([]);
 
   useEffect(() => {
@@ -10,28 +11,32 @@ function Sensors() {
   }, []);
 
   return (
-    <div>
-      <h2>Capteurs</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Nom</th>
-            <th>Localisation</th>
-            <th>Statut</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sensors.map((s) => (
-            <tr key={s.id}>
-              <td>{s.name}</td>
-              <td>{s.location}</td>
-              <td>{s.online ? "🟢 En ligne" : "🔴 Hors ligne"}</td>
-            </tr>
+    <Box>
+      <Typography variant="h4" gutterBottom>Capteurs</Typography>
+      <Table>
+        <TableHead>
+          <TableRow>
+            <TableCell>Nom</TableCell>
+            <TableCell>Localisation</TableCell>
+            <TableCell>Status</TableCell>
+            <TableCell>Température</TableCell>
+            <TableCell>Humidité</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {sensors.map(s => (
+            <TableRow key={s.id}>
+              <TableCell>{s.name}</TableCell>
+              <TableCell>{s.location}</TableCell>
+              <TableCell>
+                <Chip label={s.online ? "En ligne" : "Hors ligne"} color={s.online ? "success" : "error"} />
+              </TableCell>
+              <TableCell>{s.temperature}°C</TableCell>
+              <TableCell>{s.humidity}%</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </TableBody>
+      </Table>
+    </Box>
   );
 }
-
-export default Sensors;

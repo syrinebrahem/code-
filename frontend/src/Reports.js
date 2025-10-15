@@ -1,19 +1,14 @@
 // frontend/src/Reports.js
 import React from "react";
 import api from "./services/api";
+import { Box, Typography, Button } from "@mui/material";
 
-function Reports() {
-  const exportFile = (type) => {
-    api.exportReport(type).then(() => alert(`${type} exporté`));
-  };
-
+export default function Reports() {
   return (
-    <div>
-      <h2>Rapports Hebdomadaires</h2>
-      <button onClick={() => exportFile("pdf")}>Exporter PDF</button>
-      <button onClick={() => exportFile("excel")}>Exporter Excel</button>
-    </div>
+    <Box>
+      <Typography variant="h4" gutterBottom>Rapports</Typography>
+      <Button variant="contained" sx={{ mr: 2 }} onClick={() => api.exportReport("pdf")}>Exporter PDF</Button>
+      <Button variant="contained" onClick={() => api.exportReport("excel")}>Exporter Excel</Button>
+    </Box>
   );
 }
-
-export default Reports;

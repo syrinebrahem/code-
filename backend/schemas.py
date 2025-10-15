@@ -2,7 +2,6 @@ from datetime import datetime
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 
-
 # ---------- AUTH ----------
 class RegisterRequest(BaseModel):
     firstname: str
@@ -18,6 +17,8 @@ class LoginRequest(BaseModel):
 
 class AuthResponse(BaseModel):
     access_token: str
+    token_type: str  # ajouté pour correspondre à app.py
+
 # ---------- PROFILE ----------
 class ProfileOut(BaseModel):
     id: int
@@ -32,11 +33,9 @@ class ProfileOut(BaseModel):
     class Config:
         orm_mode = True
 
-
 # ---------- COMMENTS ----------
 class CommentCreate(BaseModel):
     content: str
-
 
 # ---------- SENSOR DATA ----------
 class SensorData(BaseModel):
